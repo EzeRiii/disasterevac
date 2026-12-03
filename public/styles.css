@@ -1,0 +1,47 @@
+html, body { height: 100%; }
+body { margin: 0; background: #11151F; color: #F1F5F9; font-family: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+button, input, textarea { font: inherit; }
+
+#app { height: 100%; }
+.root {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  height: 100dvh;
+  margin: 0 auto;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+}
+@media (min-width: 600px) { .root { box-shadow: 0 0 0 1px #2E3647, 0 30px 80px rgba(0, 0, 0, .5); } }
+
+.btn { box-sizing: border-box; min-height: 52px; border-radius: 14px; font-weight: 700; font-size: 16px; padding: 0 20px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid transparent; cursor: pointer; text-decoration: none; transition: filter .12s ease-out, background-color .12s ease-out; }
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:disabled { background: #64748B !important; border-color: #64748B !important; color: #fff !important; box-shadow: none !important; cursor: not-allowed; }
+.sec { background: var(--secBg); color: var(--secText); border-color: var(--secBorder); }
+.pri { background: var(--priBg); color: var(--priText); }
+.sos { background: var(--red); color: #fff; min-height: 72px; border-radius: 16px; flex-direction: column; gap: 2px; box-shadow: 0 8px 22px var(--redGlow); padding: 8px 20px; }
+.link { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--link); font-weight: 700; font-size: 15px; text-decoration: underline; cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, .map:focus-visible, .leaflet-container:focus-visible, .pick:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--cardShadow); }
+.band { background: var(--band); color: var(--bandText); padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+.foot { position: sticky; bottom: 0; margin-top: auto; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); background: var(--bg); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -8px 18px var(--footShadow); z-index: 3; }
+.hz { background: repeating-linear-gradient(-45deg, #111 0 12px, #FACC15 12px 24px); }
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.scr { animation: fade .15s ease-in-out; }
+.sk { background: linear-gradient(90deg, var(--skA) 25%, var(--skB) 50%, var(--skA) 75%); background-size: 200% 100%; animation: sh 1.4s linear infinite; border-radius: 8px; }
+.sp { width: 22px; height: 22px; box-sizing: border-box; border: 3px solid var(--border); border-top-color: var(--accentIcon); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+@keyframes sh { to { background-position: -200% 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sk, .sp, .scr { animation: none; } }
+
+/* Leaflet containers: isolate so map panes never cover our buttons. */
+.leaf { position: relative; isolation: isolate; overflow: hidden; background: var(--map); }
+.leaf .leaflet-container { font: 12px/1.4 "Fira Sans", system-ui, sans-serif; background: var(--map); }
+.leaf .leaflet-control-attribution { font-size: 11px; }
+.leaf-full .leaflet-bottom { bottom: calc(150px + env(safe-area-inset-bottom)); }
+
+noscript { display: block; padding: 24px; color: #F1F5F9; }

@@ -1,0 +1,14 @@
+{
+  "name": "disasterevac",
+  "version": "1.0.0",
+  "description": "DisasterEvac – one-tap emergency alerts with live status. Citizen web app + REST API + SQLite.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13 <27" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env --watch server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "dispatch": "node --disable-warning=ExperimentalWarning scripts/dispatch.js"
+  }
+}

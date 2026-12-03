@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1220">
+<meta name="description" content="Send your location to rescue teams in one tap. No account needed.">
+<title>DisasterEvac – Send an emergency alert</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500&amp;family=Fira+Sans:wght@400;500;600;700;800;900&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<script type="module" src="/js/app.js"></script>
+</head>
+<body>
+<div id="app"><noscript>DisasterEvac needs JavaScript. If you need help now, call your local emergency hotline.</noscript></div>
+
+<template id="tpl">
+<div class="root" style="{{ themeVars }}">
+
+<!-- ============ 1. LOCATING ============ -->
+<sc-if value="{{ isLocating }}">
+<main class="scr" aria-busy="true" style="min-height:100%;display:flex;flex-direction:column">
+<header class="band" style="padding-bottom:64px">
+<div style="display:flex;align-items:center;justify-content:space-between;min-height:36px"><div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px"><svg class="ic" style="width:28px;height:28px;color:var(--accentIcon)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>DisasterEvac</div><span style="font-size:14px;font-weight:600;color:var(--pillText);background:var(--pillBg);border:1px solid var(--pillBorder);border-radius:99px;padding:6px 12px">No account needed</span></div>
+<div style="display:flex;gap:6px;align-items:center"><span style="flex:1;height:6px;border-radius:3px;background:var(--accent)"></span><span style="flex:1;height:6px;border-radius:3px;background:var(--track)"></span><span style="font-size:14px;font-weight:600;color:var(--bandMuted);margin-left:6px">1 of 2</span></div>
+<div><h1 style="margin:0;font-size:32px;line-height:1.1;font-weight:900">Where are you?</h1><p style="margin:6px 0 0;font-size:16px;color:var(--bandMuted)">Rescue teams use this to find you.</p></div>
+<sc-if value="{{ isHivis }}"><div class="hz" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:10px"></div></sc-if>
+</header>
+<div style="padding:0 20px;margin-top:-44px;position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;align-items:center">
+<div class="card" style="overflow:hidden;width:100%"><div class="sk" style="height:180px;border-radius:0;display:flex;align-items:center;justify-content:center"><div role="status" style="display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-weight:600;font-size:15px"><div class="sp"></div>Finding your location…</div></div><div style="padding:14px 12px;display:flex;flex-direction:column;gap:8px"><div class="sk" style="height:14px;width:70%"></div><div class="sk" style="height:12px;width:45%"></div></div></div>
+<button class="link" ev-click="{{ manualPin }}">Taking too long? Place a pin on the map</button>
+</div>
+<div class="foot"><button class="btn sec" disabled="{{ true }}">Add details first</button><button class="btn sos" disabled="{{ true }}"><span style="font-size:19px;font-weight:900;letter-spacing:.03em">SEND ALERT NOW</span><span style="font-size:14px;font-weight:500">Waiting for your location…</span></button></div>
+</main>
+</sc-if>
+
+<!-- ============ 2. LOCATION FOUND ============ -->
+<sc-if value="{{ isLocation }}">
+<main class="scr" style="min-height:100%;display:flex;flex-direction:column">
+<header class="band" style="padding-bottom:64px">
+<div style="display:flex;align-items:center;justify-content:space-between;min-height:36px"><div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px"><svg class="ic" style="width:28px;height:28px;color:var(--accentIcon)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>DisasterEvac</div><span style="font-size:14px;font-weight:600;color:var(--pillText);background:var(--pillBg);border:1px solid var(--pillBorder);border-radius:99px;padding:6px 12px">No account needed</span></div>
+<div style="display:flex;gap:6px;align-items:center"><span style="flex:1;height:6px;border-radius:3px;background:var(--accent)"></span><span style="flex:1;height:6px;border-radius:3px;background:var(--track)"></span><span style="font-size:14px;font-weight:600;color:var(--bandMuted);margin-left:6px">1 of 2</span></div>
+<div><h1 style="margin:0;font-size:32px;line-height:1.1;font-weight:900">Where are you?</h1><p style="margin:6px 0 0;font-size:16px;color:var(--bandMuted)">Rescue teams use this to find you.</p></div>
+<sc-if value="{{ isHivis }}"><div class="hz" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:10px"></div></sc-if>
+</header>
+<div style="padding:0 20px 16px;margin-top:-44px;position:relative;z-index:1;display:flex;flex-direction:column;gap:14px">
+<div class="card" style="overflow:hidden">
+<sc-if value="{{ useLeaflet }}"><div class="leaf" data-keep ref="{{ previewRef }}" role="img" aria-label="{{ mapLabel }}" style="height:190px"></div></sc-if>
+<sc-if value="{{ noLeaflet }}"><svg width="100%" height="190" role="img" aria-label="{{ mapLabel }}" style="display:block"><defs><pattern id="cityA" patternUnits="userSpaceOnUse" width="350" height="300" patternTransform="translate(0 -55)"><rect width="350" height="300" style="fill:var(--map)"></rect><rect x="20" y="20" width="90" height="100" rx="6" style="fill:var(--mapBlock)"></rect><rect x="232" y="22" width="98" height="96" rx="6" style="fill:var(--mapBlock)"></rect><rect x="24" y="182" width="82" height="96" rx="6" style="fill:var(--mapWater)"></rect><rect x="250" y="182" width="78" height="96" rx="6" style="fill:var(--mapBlock)"></rect><rect x="150" y="190" width="46" height="40" rx="6" style="fill:var(--mapBlock)"></rect><path d="M0 150H350M130 0V300M215 0V300" stroke-width="12" style="stroke:var(--mapRoad)"></path></pattern></defs><rect width="100%" height="100%" fill="url(#cityA)"></rect><circle cx="50%" cy="95" r="{{ accRadius }}" fill-opacity=".16" stroke-width="2" style="fill:var(--acc);stroke:var(--acc)"></circle><circle cx="50%" cy="95" r="11" stroke-width="4" style="fill:var(--pin);stroke:var(--pinStroke)"></circle></svg></sc-if>
+<div style="display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-top:1px solid var(--border)"><svg class="ic" style="width:22px;height:22px;color:var(--okFg);stroke-width:2.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">Location found</div><div style="font-family:'Fira Code',monospace;font-size:14px;color:var(--muted)">{{ coordsAcc }}</div></div><button class="link" ev-click="{{ adjustPin }}">Adjust pin</button></div>
+</div>
+<sc-if value="{{ lowAcc }}"><p role="status" style="margin:0;display:flex;gap:8px;align-items:flex-start;font-size:15px;font-weight:500;color:var(--warnText);background:var(--warnBg);border:2px solid var(--warnBorder);border-radius:12px;padding:10px 12px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v1"></path></svg>Your location may be off. Adjust the pin if needed.</p></sc-if>
+<p style="margin:0;font-size:15px;color:var(--muted);line-height:1.4">Sending now shares only your location. You can add headcount, needs and a photo after.</p>
+</div>
+<div class="foot"><button class="btn sec" ev-click="{{ toDetailsFromLoc }}">Add details first<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button><button class="btn sos" ev-click="{{ sendNow }}"><span style="display:flex;align-items:center;gap:8px;font-size:19px;font-weight:900;letter-spacing:.03em"><svg class="ic" style="width:24px;height:24px;stroke-width:2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"></path></svg>SEND ALERT NOW</span><span style="font-size:14px;font-weight:500">One tap · sends your location only</span></button></div>
+</main>
+</sc-if>
+
+<!-- ============ 3a. PLACE PIN ============ -->
+<sc-if value="{{ isPinNormal }}">
+<main class="scr" style="height:100%;min-height:640px;display:flex;flex-direction:column">
+<header class="band" style="padding-bottom:58px;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;min-height:36px"><div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px"><svg class="ic" style="width:28px;height:28px;color:var(--accentIcon)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>DisasterEvac</div><span style="font-size:14px;font-weight:600;color:var(--pillText);background:var(--pillBg);border:1px solid var(--pillBorder);border-radius:99px;padding:6px 12px">No account needed</span></div>
+<div style="display:flex;gap:6px;align-items:center"><span style="flex:1;height:6px;border-radius:3px;background:var(--accent)"></span><span style="flex:1;height:6px;border-radius:3px;background:var(--track)"></span><span style="font-size:14px;font-weight:600;color:var(--bandMuted);margin-left:6px">1 of 2</span></div>
+<div><h1 style="margin:0;font-size:28px;line-height:1.1;font-weight:900">Place your pin</h1><p style="margin:4px 0 0;font-size:15px;color:var(--bandMuted)">{{ pinSub }}</p></div>
+<sc-if value="{{ isHivis }}"><div class="hz" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:10px"></div></sc-if>
+</header>
+<div style="flex:1;min-height:0;padding:0 20px 12px;margin-top:-44px;position:relative;z-index:1;display:flex;flex-direction:column;gap:12px">
+<div class="card" style="flex:1;min-height:300px;overflow:hidden;display:flex;flex-direction:column">
+<div style="position:relative;flex:1;min-height:0">
+<sc-if value="{{ useLeaflet }}"><div class="leaf" data-keep ref="{{ pinRef }}" ev-keydown="{{ mapKey }}" style="position:absolute;inset:0"></div></sc-if>
+<sc-if value="{{ noLeaflet }}"><div class="map" ref="{{ mapRef }}" tabindex="0" role="application" aria-label="{{ pinMapLabel }}" ev-pointerdown="{{ dragStart }}" ev-pointermove="{{ dragMove }}" ev-pointerup="{{ dragEnd }}" ev-pointercancel="{{ dragEnd }}" ev-keydown="{{ mapKey }}" style="position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:{{ mapCursor }}"><svg width="100%" height="100%" aria-hidden="true" style="display:block"><defs><pattern id="cityB" patternUnits="userSpaceOnUse" width="350" height="300" patternTransform="{{ patternTf }}"><rect width="350" height="300" style="fill:var(--map)"></rect><rect x="20" y="20" width="90" height="100" rx="6" style="fill:var(--mapBlock)"></rect><rect x="232" y="22" width="98" height="96" rx="6" style="fill:var(--mapBlock)"></rect><rect x="24" y="182" width="82" height="96" rx="6" style="fill:var(--mapWater)"></rect><rect x="250" y="182" width="78" height="96" rx="6" style="fill:var(--mapBlock)"></rect><rect x="150" y="190" width="46" height="40" rx="6" style="fill:var(--mapBlock)"></rect><path d="M0 150H350M130 0V300M215 0V300" stroke-width="12" style="stroke:var(--mapRoad)"></path></pattern></defs><rect width="100%" height="100%" fill="url(#cityB)"></rect></svg></div></sc-if>
+<svg width="40" height="52" viewBox="0 0 40 52" aria-hidden="true" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);pointer-events:none;overflow:visible"><ellipse cx="20" cy="51" rx="8" ry="3" fill="#000" fill-opacity=".3"></ellipse><path d="M20 50c0 0-17-15-17-30a17 17 0 0134 0c0 15-17 30-17 30z" stroke-width="3" style="fill:var(--pin);stroke:var(--pinStroke)"></path><circle cx="20" cy="20" r="6" style="fill:var(--pinStroke)"></circle></svg>
+<button class="btn" aria-label="Expand map to full screen" ev-click="{{ expandMap }}" style="position:absolute;left:10px;top:10px;width:44px;min-height:44px;padding:0;border-radius:12px;background:var(--surface);color:var(--text);border-color:var(--ctl)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+<div style="position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px"><button class="btn" aria-label="Zoom in" ev-click="{{ zoomIn }}" style="width:44px;min-height:44px;padding:0;border-radius:12px;background:var(--surface);color:var(--text);border-color:var(--ctl)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button class="btn" aria-label="Zoom out" ev-click="{{ zoomOut }}" style="width:44px;min-height:44px;padding:0;border-radius:12px;background:var(--surface);color:var(--text);border-color:var(--ctl)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button></div>
+<span style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);pointer-events:none;background:rgba(11,18,32,.82);color:#fff;font-size:14px;font-weight:600;border-radius:99px;padding:6px 12px;white-space:nowrap">Drag the map to move the pin</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--border)"><svg class="ic" style="width:22px;height:22px;color:var(--accentIcon)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">Pin placed</div><div aria-live="polite" style="font-family:'Fira Code',monospace;font-size:14px;color:var(--muted)">{{ pinCoords }}</div></div></div>
+</div>
+<sc-if value="{{ pinBlocked }}"><div role="alert" style="background:var(--warnBg);border:2px solid var(--warnBorder);border-radius:14px;padding:10px 12px;font-size:15px;color:var(--warnText);display:flex;gap:10px;align-items:flex-start"><svg class="ic" style="width:22px;height:22px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v1"></path></svg><span><strong>Location is blocked.</strong> Drop a pin where you are, or allow location in your browser settings.</span></div></sc-if>
+<sc-if value="{{ pinUnavailable }}"><div role="status" style="background:var(--chipBg);border:2px solid var(--chipBorder);border-radius:14px;padding:10px 12px;font-size:15px;display:flex;gap:10px;align-items:center"><svg class="ic" style="width:22px;height:22px;color:var(--chipIcon)" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>{{ pinUnavailText }}</div></sc-if>
+<sc-if value="{{ showMapFallbackNote }}"><p role="note" style="margin:0;font-size:14px;color:var(--muted)">Street map couldn't load. The pin still moves from your last known position.</p></sc-if>
+</div>
+<div class="foot" style="margin-top:0"><button class="btn sec" ev-click="{{ toDetailsFromPin }}">Add details first<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button><button class="btn sos" ev-click="{{ sendFromPin }}"><span style="display:flex;align-items:center;gap:8px;font-size:19px;font-weight:900;letter-spacing:.03em"><svg class="ic" style="width:24px;height:24px;stroke-width:2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"></path></svg>SEND ALERT NOW</span><span style="font-size:14px;font-weight:500">Sends this pin’s location</span></button></div>
+</main>
+</sc-if>
+
+<!-- ============ 3b. PLACE PIN – FULL SCREEN ============ -->
+<sc-if value="{{ isPinFull }}">
+<main class="scr" aria-label="Full-screen map" style="position:absolute;inset:0;overflow:hidden;background:var(--map)">
+<sc-if value="{{ useLeaflet }}"><div class="leaf" data-keep ref="{{ pinRef }}" ev-keydown="{{ mapKey }}" style="position:absolute;inset:0"></div></sc-if>
+<sc-if value="{{ noLeaflet }}"><div class="map" ref="{{ mapRef }}" tabindex="0" role="application" aria-label="{{ pinMapLabel }}" ev-pointerdown="{{ dragStart }}" ev-pointermove="{{ dragMove }}" ev-pointerup="{{ dragEnd }}" ev-pointercancel="{{ dragEnd }}" ev-keydown="{{ mapKey }}" style="position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:{{ mapCursor }}"><svg width="100%" height="100%" aria-hidden="true" style="display:block"><defs><pattern id="cityC" patternUnits="userSpaceOnUse" width="350" height="300" patternTransform="{{ patternTf }}"><rect width="350" height="300" style="fill:var(--map)"></rect><rect x="20" y="20" width="90" height="100" rx="6" style="fill:var(--mapBlock)"></rect><rect x="232" y="22" width="98" height="96" rx="6" style="fill:var(--mapBlock)"></rect><rect x="24" y="182" width="82" height="96" rx="6" style="fill:var(--mapWater)"></rect><rect x="250" y="182" width="78" height="96" rx="6" style="fill:var(--mapBlock)"></rect><rect x="150" y="190" width="46" height="40" rx="6" style="fill:var(--mapBlock)"></rect><path d="M0 150H350M130 0V300M215 0V300" stroke-width="12" style="stroke:var(--mapRoad)"></path></pattern></defs><rect width="100%" height="100%" fill="url(#cityC)"></rect></svg></div></sc-if>
+<svg width="44" height="58" viewBox="0 0 40 52" aria-hidden="true" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);pointer-events:none;overflow:visible"><ellipse cx="20" cy="51" rx="8" ry="3" fill="#000" fill-opacity=".3"></ellipse><path d="M20 50c0 0-17-15-17-30a17 17 0 0134 0c0 15-17 30-17 30z" stroke-width="3" style="fill:var(--pin);stroke:var(--pinStroke)"></path><circle cx="20" cy="20" r="6" style="fill:var(--pinStroke)"></circle></svg>
+<div style="position:absolute;left:16px;right:16px;top:16px;display:flex;gap:10px;align-items:stretch">
+<button class="btn" ev-click="{{ collapseMap }}" style="min-height:48px;padding:0 14px;border-radius:14px;background:var(--band);color:var(--bandText);border-color:var(--band);box-shadow:0 4px 14px rgba(0,0,0,.25)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"></path></svg>Done</button>
+<div style="flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:6px 12px;box-shadow:0 4px 14px rgba(0,0,0,.2)"><div style="font-weight:700;font-size:14px">Pin placed</div><div aria-live="polite" style="font-family:'Fira Code',monospace;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ pinCoords }}</div></div>
+</div>
+<div style="position:absolute;right:16px;top:96px;display:flex;flex-direction:column;gap:8px"><button class="btn" aria-label="Zoom in" ev-click="{{ zoomIn }}" style="width:48px;min-height:48px;padding:0;border-radius:14px;background:var(--surface);color:var(--text);border-color:var(--ctl)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button class="btn" aria-label="Zoom out" ev-click="{{ zoomOut }}" style="width:48px;min-height:48px;padding:0;border-radius:14px;background:var(--surface);color:var(--text);border-color:var(--ctl)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button></div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:10px">
+<p style="margin:0;text-align:center;font-size:14px;font-weight:600;color:var(--muted)">Drag the map so the pin is where you are</p>
+<button class="btn sos" ev-click="{{ sendFromPin }}"><span style="display:flex;align-items:center;gap:8px;font-size:19px;font-weight:900;letter-spacing:.03em"><svg class="ic" style="width:24px;height:24px;stroke-width:2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"></path></svg>SEND ALERT NOW</span><span style="font-size:14px;font-weight:500">Sends this pin’s location</span></button>
+</div>
+</main>
+</sc-if>
+
+<!-- ============ 4. DETAILS ============ -->
+<sc-if value="{{ isDetails }}">
+<main class="scr" style="min-height:100%;display:flex;flex-direction:column">
+<header class="band">
+<div style="display:flex;align-items:center;justify-content:space-between;min-height:36px"><button ev-click="{{ back }}" style="min-height:44px;margin-left:-10px;padding:0 10px;border:0;background:none;color:var(--bandText);font-weight:700;font-size:16px;display:flex;align-items:center;gap:4px;cursor:pointer"><svg class="ic" style="width:22px;height:22px" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back</button><span style="font-size:14px;font-weight:600;color:var(--pillText);background:var(--pillBg);border:1px solid var(--pillBorder);border-radius:99px;padding:6px 12px">No account needed</span></div>
+<div style="display:flex;gap:6px;align-items:center"><span style="flex:1;height:6px;border-radius:3px;background:var(--accent)"></span><span style="flex:1;height:6px;border-radius:3px;background:var(--accent)"></span><span style="font-size:14px;font-weight:600;color:var(--bandMuted);margin-left:6px">2 of 2</span></div>
+<div><h1 style="margin:0;font-size:32px;line-height:1.1;font-weight:900">What do you need?</h1><p style="margin:6px 0 0;font-size:16px;color:var(--bandMuted)">All optional. Send any time.</p></div>
+<sc-if value="{{ isHivis }}"><div class="hz" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:10px"></div></sc-if>
+</header>
+<div style="padding:18px 20px 16px;display:flex;flex-direction:column;gap:16px">
+<label style="display:flex;align-items:center;gap:12px;padding:0 14px;min-height:60px;border-radius:14px;font-weight:700;font-size:16px;cursor:pointer;transition:all .12s ease-out;{{ dangerStyle }}"><input type="checkbox" checked="{{ danger }}" ev-change="{{ toggleDanger }}" style="width:24px;height:24px;margin:0;accent-color:#DC2626">Someone is in immediate danger</label>
+<div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px"><div id="hc" style="font-weight:700;font-size:16px">How many people?</div><div role="group" aria-labelledby="hc" style="display:flex;align-items:center;gap:10px"><button class="btn" style="width:48px;min-height:48px;padding:0;background:var(--surface);color:var(--text);border-color:var(--ctl)" aria-label="Fewer people" disabled="{{ atMin }}" ev-click="{{ dec }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button><span aria-live="polite" style="font-size:32px;font-weight:800;min-width:44px;text-align:center">{{ count }}</span><button class="btn" style="width:48px;min-height:48px;padding:0;background:var(--surface);color:var(--text);border-color:var(--ctl)" aria-label="More people" disabled="{{ atMax }}" ev-click="{{ inc }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div></div>
+<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-weight:700;font-size:16px;margin-bottom:8px;padding:0">Type of need <span style="font-weight:400;color:var(--muted)">(choose all that apply)</span></legend><div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
+<sc-for list="{{ needItems }}" as="n"><button aria-pressed="{{ n.pressed }}" ev-click="{{ n.toggle }}" style="min-height:56px;box-sizing:border-box;border-radius:14px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;padding:0 12px;text-align:left;color:var(--text);cursor:pointer;transition:all .12s ease-out;{{ n.style }}"><svg class="ic" style="{{ n.iconStyle }}" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ n.icon }}"></path></svg>{{ n.label }}</button></sc-for>
+</div></fieldset>
+<div><label for="note" style="font-weight:700;font-size:16px;display:block;margin-bottom:8px">Note <span style="font-weight:400;color:var(--muted)">(optional)</span></label><textarea id="note" rows="2" maxlength="280" value="{{ note }}" ev-change="{{ onNote }}" aria-describedby="noteLeft" placeholder="e.g. Second floor, water rising" style="width:100%;box-sizing:border-box;border:2px solid var(--ctl);border-radius:14px;padding:12px;font-size:16px;resize:none;display:block;background:var(--inputBg);color:var(--text)"></textarea><sc-if value="{{ showLeft }}"><p id="noteLeft" aria-live="polite" style="margin:6px 0 0;font-size:14px;color:var(--muted);text-align:right">{{ leftText }}</p></sc-if></div>
+<div><label for="ph" style="font-weight:700;font-size:16px;display:block">Phone number <span style="font-weight:400;color:var(--muted)">(optional)</span></label><div id="phHelp" style="font-size:14px;color:var(--muted);margin:2px 0 8px">So rescuers can call you.</div><input id="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="09XX XXX XXXX" value="{{ phone }}" ev-change="{{ onPhone }}" ev-blur="{{ phoneBlur }}" aria-describedby="phHelp phErr" aria-invalid="{{ phoneInvalid }}" style="width:100%;box-sizing:border-box;min-height:52px;border-radius:14px;padding:0 14px;font-size:16px;background:var(--inputBg);color:var(--text);{{ phoneBorder }}"><sc-if value="{{ phoneErr }}"><p id="phErr" role="alert" style="margin:6px 0 0;font-size:14px;color:var(--errText)">Enter 7 to 15 digits, or leave it blank.</p></sc-if></div>
+<div><div style="font-weight:700;font-size:16px;margin-bottom:8px">Photo <span style="font-weight:400;color:var(--muted)">(optional)</span></div>
+<sc-if value="{{ noPhoto }}"><div style="display:flex;gap:10px"><label class="btn pick" style="flex:1;padding:0;position:relative;background:var(--surface);color:var(--text);border-color:var(--ctl)"><input class="vh" type="file" accept="image/*" capture="environment" ev-change="{{ onPhoto }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z"></path></svg>Take photo</label><label class="btn pick" style="flex:1;padding:0;position:relative;background:var(--surface);color:var(--text);border-color:var(--ctl)"><input class="vh" type="file" accept="image/*" ev-change="{{ onPhoto }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"></path></svg>Gallery</label></div></sc-if>
+<sc-if value="{{ preparingPhoto }}"><div class="card" role="status" style="padding:12px;display:flex;align-items:center;gap:10px;font-size:14px;margin-top:8px"><div class="sp"></div>Preparing photo…</div></sc-if>
+<sc-if value="{{ hasPhoto }}"><div class="card" style="padding:8px;display:flex;align-items:center;gap:12px"><img src="{{ photoUrl }}" alt="Your attached photo" style="width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--mapBlock);flex:none"><span style="flex:1;min-width:0;font-size:14px"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ photoName }}</strong><span style="color:var(--muted)">Attached · {{ photoSize }}</span></span><button aria-label="Remove photo" ev-click="{{ removePhoto }}" style="min-width:44px;min-height:44px;background:var(--surface);border:2px solid var(--ctl);border-radius:12px;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></sc-if>
+<sc-if value="{{ photoErr }}"><p role="alert" style="margin:6px 0 0;font-size:14px;color:var(--errText)">{{ photoErr }}</p></sc-if>
+</div>
+</div>
+<div class="foot"><button class="btn sos" ev-click="{{ sendDetails }}" disabled="{{ preparingPhoto }}"><span style="display:flex;align-items:center;gap:8px;font-size:19px;font-weight:900;letter-spacing:.03em"><svg class="ic" style="width:24px;height:24px;stroke-width:2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"></path></svg>SEND ALERT</span><span style="font-size:14px;font-weight:500;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ summary }}</span></button></div>
+</main>
+</sc-if>
+
+<!-- ============ 5. SENDING / UPLOADING ============ -->
+<sc-if value="{{ isSending }}">
+<main class="scr" style="min-height:100%;display:flex;flex-direction:column">
+<header class="band">
+<div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;min-height:36px"><svg class="ic" style="width:28px;height:28px;color:var(--accentIcon)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>DisasterEvac</div>
+<div><h1 style="margin:0;font-size:32px;line-height:1.1;font-weight:900">{{ sendTitle }}</h1><p style="margin:6px 0 0;font-size:16px;color:var(--bandMuted)">{{ sendSub }}</p></div>
+<sc-if value="{{ isHivis }}"><div class="hz" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:10px"></div></sc-if>
+</header>
+<div style="padding:18px 20px 16px;display:flex;flex-direction:column;gap:14px">
+<div class="card" role="status" aria-live="polite" style="padding:4px 16px">
+<div style="display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)"><svg class="ic" style="width:32px;height:32px;padding:6px;box-sizing:border-box;border-radius:50%;background:var(--okBg);color:var(--okFg);stroke-width:3" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><div style="flex:1"><div style="font-weight:700;font-size:16px">Location captured</div><div style="font-family:'Fira Code',monospace;font-size:14px;color:var(--muted)">{{ coords }}</div></div></div>
+<div style="display:flex;gap:12px;align-items:center;padding:14px 0;{{ step2Border }}"><sc-if value="{{ alertInFlight }}"><div class="sp" style="margin:5px"></div><div style="flex:1"><div style="font-weight:700;font-size:16px">Sending to rescue teams</div><div style="font-size:14px;color:var(--muted)">Contacting the dispatch center…</div></div></sc-if><sc-if value="{{ alertDone }}"><svg class="ic" style="width:32px;height:32px;padding:6px;box-sizing:border-box;border-radius:50%;background:var(--okBg);color:var(--okFg);stroke-width:3" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><div style="flex:1"><div style="font-weight:700;font-size:16px">Alert sent to rescue teams</div><div style="font-size:14px;color:var(--muted)">Alert {{ alertId }} · Status: Pending</div></div></sc-if></div>
+<sc-if value="{{ hasPhoto }}"><div style="display:flex;gap:12px;align-items:center;padding:14px 0"><sc-if value="{{ alertInFlight }}"><svg class="ic" style="width:32px;height:32px;padding:6px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ctl);color:var(--muted)" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg><div><div style="font-weight:700;font-size:16px">Photo</div><div style="font-size:14px;color:var(--muted)">Uploads after your alert is sent</div></div></sc-if><sc-if value="{{ alertDone }}"><div class="sp" style="margin:5px"></div><div style="flex:1"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:16px"><span>Uploading photo</span><span style="font-weight:500;color:var(--muted)">{{ photoPct }}%</span></div><div style="height:6px;border-radius:3px;background:var(--seg);margin-top:6px"><div style="height:6px;border-radius:3px;background:var(--accentIcon);transition:width .2s ease-out;width:{{ photoPct }}%"></div></div></div></sc-if></div></sc-if>
+</div>
+<div class="card" style="padding:14px 16px;font-size:15px;color:var(--muted)">Your alert goes first. The photo follows when your connection allows.</div>
+</div>
+<div class="foot"><button class="btn sos" disabled="{{ true }}"><span style="display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800"><div class="sp" style="width:20px;height:20px;border-color:rgba(255,255,255,.45);border-top-color:#fff"></div>{{ sendBtn }}</span><span style="font-size:14px;font-weight:500">Keep this page open</span></button></div>
+</main>
+</sc-if>
+
+<!-- ============ 6. SEND FAILED ============ -->
+<sc-if value="{{ isFailed }}">
+<main class="scr" style="min-height:100%;display:flex;flex-direction:column">
+<header class="band">
+<div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;min-height:36px"><svg class="ic" style="width:28px;height:28px;color:var(--accentIcon)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>DisasterEvac</div>
+<div style="display:flex;gap:14px;align-items:center"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" style="flex:none"><circle cx="28" cy="28" r="28" fill="#FEF3C7"></circle><path d="M28 14l14 26H14zM28 25v7M28 36v1" fill="none" stroke="#78350F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><div><h1 style="margin:0;font-size:28px;line-height:1.1;font-weight:900">Couldn’t send your alert</h1><p role="alert" style="margin:4px 0 0;font-size:15px;color:var(--bandMuted)">{{ failSub }}</p></div></div>
+<sc-if value="{{ isHivis }}"><div class="hz" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:10px"></div></sc-if>
+</header>
+<div style="padding:18px 20px 16px;display:flex;flex-direction:column;gap:14px">
+<div class="card" role="status" style="padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:16px"><span>{{ retryLabel }}</span><span style="color:var(--muted);font-weight:500">Attempt {{ attempt }}</span></div><div style="height:8px;border-radius:4px;background:var(--seg)"><div style="height:8px;border-radius:4px;background:var(--accentIcon);transition:width 1s linear;width:{{ retryPct }}%"></div></div><div style="font-size:14px;color:var(--muted)">Your location and details are saved on this phone, even if you close the page.</div></div>
+<div class="card" style="padding:16px;font-size:15px;color:var(--muted)">Try moving to an open area, or switch between Wi-Fi and mobile data.</div>
+</div>
+<div class="foot"><a class="btn sec" href="{{ hotlineHref }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"></path></svg>Call the hotline {{ hotline }}</a><button class="btn sos" disabled="{{ trying }}" ev-click="{{ tryNow }}"><span style="display:flex;align-items:center;gap:8px;font-size:19px;font-weight:900;letter-spacing:.03em"><svg class="ic" style="width:24px;height:24px;stroke-width:2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"></path></svg>TRY AGAIN NOW</span><span style="font-size:14px;font-weight:500">{{ retryShort }}</span></button></div>
+</main>
+</sc-if>
+
+<!-- ============ 7. PHOTO FAILED ============ -->
+<sc-if value="{{ isPhotoFailed }}">
+<main class="scr" style="min-height:100%;display:flex;flex-direction:column">
+<header class="band">
+<div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;min-height:36px"><svg class="ic" style="width:28px;height:28px;color:var(--accentIcon)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>DisasterEvac</div>
+<div><h1 style="margin:0;font-size:32px;line-height:1.1;font-weight:900">Alert sent</h1><p style="margin:6px 0 0;font-size:16px;color:var(--bandMuted)">Rescue teams can see your location. Only the photo is missing.</p></div>
+<sc-if value="{{ isHivis }}"><div class="hz" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:10px"></div></sc-if>
+</header>
+<div style="padding:18px 20px 16px;display:flex;flex-direction:column;gap:14px">
+<div class="card" role="status" style="padding:4px 16px">
+<div style="display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)"><svg class="ic" style="width:32px;height:32px;padding:6px;box-sizing:border-box;border-radius:50%;background:var(--okBg);color:var(--okFg);stroke-width:3" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><div style="flex:1"><div style="font-weight:700;font-size:16px">Location captured</div><div style="font-family:'Fira Code',monospace;font-size:14px;color:var(--muted)">{{ coords }}</div></div></div>
+<div style="display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)"><svg class="ic" style="width:32px;height:32px;padding:6px;box-sizing:border-box;border-radius:50%;background:var(--okBg);color:var(--okFg);stroke-width:3" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><div style="flex:1"><div style="font-weight:700;font-size:16px">Alert sent to rescue teams</div><div style="font-size:14px;color:var(--muted)">Alert {{ alertId }} · Status: Pending</div></div></div>
+<div style="display:flex;gap:12px;align-items:center;padding:14px 0"><svg class="ic" style="width:32px;height:32px;padding:6px;box-sizing:border-box;border-radius:50%;background:var(--warnBg);color:var(--warnText);stroke-width:3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 17v1"></path></svg><div style="flex:1"><div style="font-weight:700;font-size:16px">Photo not uploaded</div><div style="font-size:14px;color:var(--muted)">{{ photoFailMsg }} · {{ photoSize }}</div></div></div>
+</div>
+<div class="card" style="padding:14px 16px;font-size:15px;color:var(--muted)">Your alert does not need the photo. You can try again, or continue without it.</div>
+</div>
+<div class="foot"><button class="btn sec" ev-click="{{ skipPhoto }}">Continue without photo</button><button class="btn pri" style="min-height:64px;font-size:17px" ev-click="{{ retryPhoto }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"></path></svg>Retry photo upload</button></div>
+</main>
+</sc-if>
+
+<!-- ============ 8. SENT + LIVE STATUS ============ -->
+<sc-if value="{{ isSent }}">
+<main class="scr" style="min-height:100%;display:flex;flex-direction:column">
+<header class="band" style="padding-bottom:64px">
+<div style="display:flex;align-items:center;justify-content:space-between;min-height:36px"><div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px"><svg class="ic" style="width:28px;height:28px;color:var(--accentIcon)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>DisasterEvac</div><span role="status" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--pillText);background:var(--pillBg);border:1px solid var(--pillBorder);border-radius:99px;padding:6px 12px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" style="fill:{{ liveDot }}"></circle></svg>{{ liveText }}</span></div>
+<div style="display:flex;gap:14px;align-items:center"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" style="flex:none"><circle cx="28" cy="28" r="28" style="fill:var(--okBg)"></circle><path d="M18 28.5l7 7 13-14" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--okFg)"></path></svg><div><h1 style="margin:0;font-size:32px;line-height:1.1;font-weight:900">Alert sent</h1><p style="margin:4px 0 0;font-size:15px;color:var(--bandMuted)">Alert <span style="font-family:'Fira Code',monospace;color:var(--bandText)">{{ alertId }}</span> · {{ sentSub }}</p></div></div>
+<sc-if value="{{ isHivis }}"><div class="hz" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:10px"></div></sc-if>
+</header>
+<div style="padding:0 20px 16px;margin-top:-44px;position:relative;z-index:1;display:flex;flex-direction:column;gap:14px">
+<section class="card" aria-label="Alert status" style="padding:16px;display:flex;flex-direction:column;gap:14px">
+<div aria-live="polite" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:12px;transition:background-color .2s ease-out;{{ statusBoxStyle }}">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" style="flex:none"><sc-if value="{{ st0 }}"><circle cx="16" cy="16" r="13" fill="#B91C1C" stroke="#fff" stroke-width="3"></circle><path d="M16 9v9M16 22v1" stroke="#fff" stroke-width="3" stroke-linecap="round"></path></sc-if><sc-if value="{{ st1 }}"><rect x="4" y="4" width="24" height="24" rx="6" fill="#B45309" stroke="#fff" stroke-width="3"></rect></sc-if><sc-if value="{{ st2 }}"><path d="M16 2l14 14-14 14L2 16z" fill="#1D4ED8" stroke="#fff" stroke-width="3" stroke-linejoin="round"></path></sc-if><sc-if value="{{ st3 }}"><circle cx="16" cy="16" r="13" fill="#0F766E" stroke="#fff" stroke-width="3"></circle><path d="M10.5 16.5l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></sc-if></svg>
+<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:19px">{{ statusName }}</div><div style="font-size:15px">{{ statusDesc }}</div><sc-if value="{{ statusTime }}"><div style="font-size:13px;opacity:.85;margin-top:2px">Updated {{ statusTime }}</div></sc-if></div></div>
+<ol style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:6px">
+<sc-for list="{{ track }}" as="t"><li aria-current="{{ t.ariaCurrent }}" style="display:flex;flex-direction:column;gap:6px"><span style="height:6px;border-radius:3px;transition:background-color .2s ease-out;{{ t.barStyle }}"></span><span style="font-size:14px;{{ t.labelStyle }}">{{ t.name }}</span></li></sc-for>
+</ol>
+</section>
+<section class="card" style="padding:2px 16px">
+<div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px"><span style="color:var(--muted)">People</span><strong>{{ count }}</strong></div>
+<sc-if value="{{ phoneValid }}"><div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px"><span style="color:var(--muted)">Phone</span><strong>{{ phone }}</strong></div></sc-if>
+<div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px"><span style="color:var(--muted)">Need</span><strong style="text-align:right">{{ needText }}</strong></div>
+<sc-if value="{{ danger }}"><div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px"><span style="color:var(--muted)">Priority</span><strong style="color:var(--errText)">Urgent · someone in danger</strong></div></sc-if>
+<sc-if value="{{ photoUploaded }}"><div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px"><span style="color:var(--muted)">Photo</span><strong>1 attached</strong></div></sc-if>
+<sc-if value="{{ hasNote }}"><div style="padding:12px 0;border-bottom:1px solid var(--border);font-size:15px"><span style="color:var(--muted)">Note</span><div style="margin-top:2px;overflow-wrap:anywhere">{{ note }}</div></div></sc-if>
+<div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;font-size:14px"><span style="color:var(--muted)">Location</span><span style="font-family:'Fira Code',monospace;text-align:right">{{ coordsAcc }}</span></div>
+</section>
+<p style="margin:0;font-size:14px;color:var(--muted);text-align:center">{{ sentFootnote }}</p>
+</div>
+<div class="foot"><button class="btn sec" ev-click="{{ reset }}">Report another location</button></div>
+</main>
+</sc-if>
+
+</div>
+</template>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Free plan = demo only: the SQLite database and photos are wiped whenever
+# the service restarts, redeploys or sleeps (after 15 idle minutes).
+services:
+  - type: web
+    name: disasterevac
+    runtime: node
+    plan: free
+    buildCommand: node --version
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DISPATCH_API_KEY
+        generateValue: true
+      - key: HOTLINE
+        value: "911"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DEFAULT_LAT
+        value: "10.3157"
+      - key: DEFAULT_LNG
+        value: "123.8854"
